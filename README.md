@@ -1,29 +1,33 @@
-# My Advent of AI Slop entry
+# Backseat Driver
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A voice-controlled rally game, made for day 14 ("Backseat driver") of
+[Advent of AI Slop](https://advent-of-slop.quesma.com/day/14/).
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Play it: https://ogrodmichal.github.io/advent-of-slop-14-backseat-driver/
 
-## Publishing
+You are the co-driver. The driver is a dachshund-shaped car that cannot see the road, so you read the pace notes
+out loud and it does exactly what you say, right or wrong.
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+- "Left 3", "Right 5": direction and severity. 1 is a hairpin, 6 is nearly flat.
+- "Jump": for a crest.
+- "No": the driver forgets the last note it heard.
+- "Go" starts, "Again" reruns the stage, "Next" moves to a longer one.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+Call a corner faster than it is and the car slides wide or leaves the road; call it slower and it crawls. Say
+nothing and it goes straight on into the trees.
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+It needs a browser with speech recognition (Chrome, Edge, Safari) and a microphone. Where there is none, a text
+box appears and notes can be typed instead (`l3`, `r5`, `jump`).
 
-## More
+## Sources
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+No external data, pictures or sounds. The road, the trees, the dog and the beeps are all drawn and synthesised in
+the browser. Speech is recognised by the browser's own Web Speech API, which may send audio to the browser maker.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+## How it was made
+
+Built in one session with Claude Code (model: Claude Fable 5.2) from the Advent of AI Slop template: Vite and
+TypeScript, a 2D canvas, no libraries. Token use was not recorded.
 
 ```sh
 pnpm install
