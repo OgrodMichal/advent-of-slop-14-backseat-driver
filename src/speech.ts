@@ -82,7 +82,8 @@ export function sameCall(a: Call, b: Call): boolean {
   return callText(a) === callText(b);
 }
 
-export type MicState = 'unsupported' | 'idle' | 'listening' | 'denied';
+/** `failed`: the browser has speech recognition but its service cannot be reached. `nomic`: no microphone. */
+export type MicState = 'unsupported' | 'idle' | 'listening' | 'denied' | 'failed' | 'nomic';
 
 interface RecResult {
   isFinal: boolean;
@@ -128,6 +129,7 @@ export function createListener(
   let session = 0;
   let wanted = false;
   let running = false;
+  let stopped: MicState | null = null; // why listening ended for good, if it did
   const seen = new Map<string, string>();
   const rec = new Ctor();
   rec.lang = 'en-US';
@@ -153,17 +155,18 @@ export function createListener(
     }
   };
   rec.onerror = (e) => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-      wanted = false;
-      onState('denied');
-    }
+    // 'no-speech' and 'aborted' are ordinary: listening just starts again.
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stopped = 'denied';
+    else if (e.error === 'audio-capture') stopped = 'nomic';
+    else if (e.error === 'network' || e.error === 'language-not-supported') stopped = 'failed';
+    if (stopped) wanted = false;
   };
   rec.onend = () => {
     running = false;
     session++;
     seen.clear();
     if (wanted) setTimeout(begin, 200);
-    else onState('idle');
+    else onState(stopped ?? 'idle');
   };
   function begin(): void {
     if (running) return;
@@ -177,6 +180,7 @@ export function createListener(
     supported: true,
     start() {
       wanted = true;
+      stopped = null;
       begin();
     },
   };

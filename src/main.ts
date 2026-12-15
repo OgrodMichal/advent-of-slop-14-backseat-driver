@@ -776,6 +776,7 @@ function renderHud(): void {
 // ---------- microphone ----------
 
 let micState: MicState = 'idle';
+let heardIsStatus = true; // the line next to the dot shows a status, not something heard
 const listener = createListener(
   handleCall,
   (text) => {
@@ -789,16 +790,21 @@ const listener = createListener(
 
 function renderMic(): void {
   elMic.dataset.state = micState;
-  const typed = micState === 'unsupported' || micState === 'denied' || params.has('type');
+  const typed = (micState !== 'listening' && micState !== 'idle') || params.has('type');
   elTyped.hidden = !typed;
-  if (micState === 'listening' && elHeard.textContent === '') elHeard.textContent = 'listening…';
-  if (micState !== 'listening') {
+  if (micState === 'listening') {
+    if (heardIsStatus) elHeard.textContent = 'listening…';
+    heardIsStatus = false;
+  } else {
+    heardIsStatus = true;
     elHeard.textContent =
-      micState === 'unsupported'
+      micState === 'unsupported' || micState === 'failed'
         ? 'this browser cannot listen'
         : micState === 'denied'
           ? 'microphone blocked'
-          : 'microphone off';
+          : micState === 'nomic'
+            ? 'no microphone found'
+            : 'microphone off';
   }
   const status = document.getElementById('mic-status');
   if (status) status.innerHTML = micStatusHtml();
@@ -812,6 +818,12 @@ function micStatusHtml(): string {
   }
   if (micState === 'denied') {
     return '<p class="cta warn">The microphone is blocked. Allow it for this page in the address bar and reload, or type your notes in the box below.</p>';
+  }
+  if (micState === 'failed') {
+    return '<p class="cta warn">This browser could not reach its speech recognition service. That happens in embedded browsers and in some Chromium-based ones. Open the page in Chrome, Edge or Safari to play by voice, or type your notes in the box below and start with <b>go</b>.</p><button id="mic-on" type="button">Try the microphone again</button>';
+  }
+  if (micState === 'nomic') {
+    return '<p class="cta warn">No microphone was found. Plug one in and try again, or type your notes in the box below.</p><button id="mic-on" type="button">Try the microphone again</button>';
   }
   return '<button id="mic-on" type="button">Turn on the microphone</button><p class="fine">That is the only click. After it, everything is by voice.</p>';
 }
